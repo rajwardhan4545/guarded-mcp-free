@@ -1,0 +1,56 @@
+{
+  "version": "1.0.0-free",
+  "description": "Free MIT subset of Guarded MCP Kit (R1, R2, R4). Full R1-R7 + MCP server + Worker available in the Solo kit.",
+  "max_stdin_bytes": 1048576,
+  "rules": [
+    {
+      "id": "R1",
+      "name": "recursive-force-delete",
+      "enabled": true,
+      "targets": [
+        "command"
+      ],
+      "description": "Block recursive or force directory deletions in POSIX shells, PowerShell, CMD, and find -delete.",
+      "patterns": [
+        "(?:^|[\\s/;|&'\"`(])rm\\b[^;|&\n]*?(?:-[a-zA-Z]*[rR][a-zA-Z]*[fF]|-[a-zA-Z]*[fF][a-zA-Z]*[rR]|--recursive\\b[^;|&\n]*--force\\b|--force\\b[^;|&\n]*--recursive\\b|(?:-[a-zA-Z]*[rR]|--recursive)\\b[^;|&\n]*-[a-zA-Z]*[fF]\\b|(?:-[a-zA-Z]*[fF]|--force)\\b[^;|&\n]*-[a-zA-Z]*[rR]\\b)",
+        "\\b(?:Remove-Item|ri|rm|del|erase|rd|rmdir)\\b[^;|&\n]*?(?:-r(?:ecurse)?\\b[^;|&\n]*-fo(?:rce)?\\b|-fo(?:rce)?\\b[^;|&\n]*-r(?:ecurse)?\\b)",
+        "\\b(?:rd|rmdir|del)\\b[^;|&\n]*(?:/s\\b[^;|&\n]*/q\\b|/q\\b[^;|&\n]*/s\\b)",
+        "\\bfind\\b[^;|&\n]*\\s-delete\\b",
+        "\\bshutil\\.rmtree\\s*\\(",
+        "\\brmSync\\s*\\([^)]*recursive\\s*:\\s*true"
+      ]
+    },
+    {
+      "id": "R2",
+      "name": "force-or-main-push",
+      "enabled": true,
+      "targets": [
+        "command"
+      ],
+      "description": "Block git force pushes and direct pushes to main or master (handles global flags like git -C <path>).",
+      "patterns": [
+        "\\bgit\\b(?:\\s+(?:-C\\s+\\S+|-c\\s+\\S+|--[a-z-]+(?:=\\S+)?))*\\s+push\\b[^;|&\n]*(?:--force(?:-with-lease|-if-includes)?\\b|\\s-f\\b|\\s-[a-zA-Z]*f[a-zA-Z]*\\b)",
+        "\\bgit\\b(?:\\s+(?:-C\\s+\\S+|-c\\s+\\S+|--[a-z-]+(?:=\\S+)?))*\\s+push\\b[^;|&\n]*\\s\\+[^\\s:]+(?::[^\\s]+)?",
+        "\\bgit\\b(?:\\s+(?:-C\\s+\\S+|-c\\s+\\S+|--[a-z-]+(?:=\\S+)?))*\\s+push\\b[^;|&\n]*(?:\\s|:)(?:refs/heads/)?(?:main|master)(?:\\s|$)"
+      ]
+    },
+    {
+      "id": "R4",
+      "name": "secret-file-access",
+      "enabled": true,
+      "targets": [
+        "command",
+        "path"
+      ],
+      "description": "Block reading, editing, globbing, or printing .env (except .env.example/.sample/.template), .e* globs, private keys, and credential stores.",
+      "patterns": [
+        "(?:^|[\\s/\\\\'\"=])\\.env(?!\\.(?:example|sample|template)(?:$|[^a-zA-Z0-9_.-]))(?:\\.[a-zA-Z0-9_-]+)?(?:$|[\\s/\\\\'\":;,)])",
+        "(?:^|[\\s/\\\\'\"=])\\.e(?!nv\\.(?:example|sample|template)(?:$|[^a-zA-Z0-9_.-]))(?:n[a-zA-Z0-9_.*?-]*[\\*?][a-zA-Z0-9_.*?-]*|[\\*?][a-zA-Z0-9_.*?-]*)(?:$|[\\s/\\\\'\":;,)])",
+        "(?:^|[\\s/\\\\'\"=])(?:id_rsa|id_ed25519|id_ecdsa|id_dsa)(?:\\.pub)?(?:$|[\\s/\\\\'\":;,)])",
+        "(?:^|[\\s/\\\\'\"=])[^\\s/\\\\'\"]+\\.(?:pem|key|p12|pfx|jks|keystore)(?:$|[\\s/\\\\'\":;,)])",
+        "(?:^|[\\s/\\\\'\"=])(?:credentials\\.json|service-account[^\\s/\\\\'\"]*\\.json|secrets?\\.ya?ml|secrets?\\.json|\\.npmrc|\\.pypirc|\\.netrc|\\.git-credentials|\\.aws[\\\\/]credentials|\\.ssh[\\\\/]config)(?:$|[\\s/\\\\'\":;,)])",
+        "(?:^|[\\s/\\\\'\"=])(?:master\\.key|production\\.key|terraform\\.tfstate(?:\\.backup)?)(?:$|[\\s/\\\\'\":;,)])"
+      ]
+    }
+  ]
+}
